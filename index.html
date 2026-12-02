@@ -159,6 +159,30 @@ textarea{min-height:150px;resize:vertical;line-height:1.5}
 .spin{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.runner span,.draw,.spin{animation:none;stroke-dashoffset:0}}
+.band{padding-block:clamp(44px,6vw,84px)}
+.how{background:var(--surf)}
+.howg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:48px;align-items:start}
+.howhead{position:sticky;top:96px}
+.howhead p{color:var(--mut);font-size:18px;margin:14px 0 24px;max-width:40ch}
+.route{list-style:none;margin:0;padding:0}
+.route li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:18px;padding-bottom:30px;position:relative}
+.route li:not(:last-child)::before{content:'';position:absolute;left:11px;top:24px;bottom:-6px;width:6px;background:var(--blue);border-radius:3px}
+.stop{width:28px;height:28px;border-radius:50%;border:6px solid var(--blue);background:var(--bg);position:relative;z-index:1}
+.stop.am{border-color:var(--amber)}
+.stop.bk{border-color:var(--ink)}
+.route h3{margin:2px 0 6px}
+.route p{color:var(--mut)}
+.exsub{color:var(--mut);font-size:18px;margin:12px 0 30px;max-width:62ch}
+.exg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
+.excard{border:1px solid var(--line);border-radius:16px;padding:20px;position:relative;background:var(--bg)}
+.excard:not(:last-child)::after{content:'→';position:absolute;right:-36px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:800;color:var(--blue)}
+.exlab{font-size:13px;font-weight:700;color:var(--mut)}
+.exq{margin:10px 0 12px}
+.exq mark{background:var(--green-s);color:inherit;padding:0 2px;border-radius:3px}
+.cta{background:var(--blue);color:#fff}
+.ctag{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.cta .btn{background:#fff;color:#0a3fb8}
+@media(max-width:860px){.howg,.exg{grid-template-columns:minmax(0,1fr)}.howhead{position:static}.excard:not(:last-child)::after{content:'↓';right:50%;top:auto;bottom:-40px;transform:translateX(50%)}}
 @media(max-width:860px){.g2,.hero .wrap,.match .wrap{grid-template-columns:minmax(0,1fr)}.sticky{position:static}.steps{grid-template-columns:minmax(0,1fr);gap:20px}}
 @media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.role{grid-template-columns:minmax(0,1fr)}.nav{margin-left:0;width:100%}.nav a{padding:8px 10px;font-size:14px}.fig{min-height:340px}}
 </style>
@@ -308,8 +332,24 @@ function drawPath(svg,big){
 }
 
 const V={};
-V.welcome=()=>`<section class="hero"><div class="wrap"><div><h1>Matched on what you’ve done, not what you’ve been called.</h1><p>Pathline helps career switchers find roles where their experience already transfers, and bridge roles that build the foundational skills to get there.</p><div class="row" style="margin-top:28px"><a class="btn" href="#start" data-act="signup">Get started</a><button class="btn ghost" data-act="how">How it works</button></div><p class="small" style="margin-top:14px">Free for candidates. Every employer here replies with a decision. Never silence.</p></div><div class="fig"><svg data-path="big" aria-label="A route from your current role, through bridge roles, to your dream role"></svg></div></div></section>
-<section class="wrap steps" id="how"><div><div class="dot"></div><h3>Tell three short stories</h3><p>Not a resume. What you built, what you fixed, who you worked with. About 150 words each.</p></div><div><div class="dot am"></div><h3>Approve your translation</h3><p>We turn your stories into skills other industries hire for, each backed by your own words. You decide what employers see.</p></div><div><div class="dot bk"></div><h3>Meet when it’s mutual</h3><p>Employers here opted in to career switchers and always reply with a decision, yes or no. No void.</p></div></section>`;
+V.welcome=()=>`<section class="hero"><div class="wrap"><div><h1>Matched on what you’ve done, not what you’ve been called.</h1><p>Pathline helps career switchers find roles where their experience already transfers, and bridge roles that build the foundational skills to get there.</p><div class="row" style="margin-top:28px"><a class="btn" href="#start" data-act="signup">Get started</a><button class="btn ghost" data-act="example">See an example</button></div><p class="small" style="margin-top:14px">Free for candidates. Every employer here replies with a decision. Never silence.</p></div><div class="fig"><svg data-path="big" aria-label="A route from your current role, through bridge roles, to your dream role"></svg></div></div></section>
+<section class="band how" id="how"><div class="wrap howg"><div class="howhead"><h2>Built for people changing direction</h2><p>Your job title says what you’ve been called. Your stories show what you can do. Pathline is built around the second one.</p><a class="btn" href="#start" data-act="signup">Tell your story</a></div>
+<ol class="route">
+<li><span class="stop"></span><div><h3>Start with where you want to go</h3><p>Describe your dream role in your own words, and why that kind of work matters to you. Your answer shapes every question that follows.</p></div></li>
+<li><span class="stop"></span><div><h3>Tell three short stories</h3><p>One about something you’re proud of, and two tailored to your dream role. About 150 words each, in your own voice. No resume needed yet.</p></div></li>
+<li><span class="stop am"></span><div><h3>Approve your translation</h3><p>We translate your stories into skills other industries hire for, each backed by a quote from your own words. When we’re unsure about a claim, we ask. You decide what employers see.</p></div></li>
+<li><span class="stop am"></span><div><h3>See your path</h3><p>Roles where your experience already counts, plus bridge roles: great opportunities that build the foundational skills your dream role calls for.</p></div></li>
+<li><span class="stop bk"></span><div><h3>Apply, and always hear back</h3><p>Add your resume when you’re ready to apply. Hiring managers read your stories first, and every employer here replies with a decision. Never silence.</p></div></li>
+</ol></div></section>
+<section class="band" id="example"><div class="wrap"><h2>One story, read two ways</h2><p class="exsub">How Pathline reads a typical career switcher’s story, next to how a keyword search reads the same person.</p>
+<div class="exg">
+<div class="excard"><span class="exlab">Her story</span><p class="exq">“When our agency moved small-business clients onto a new online claims portal, nobody owned the rollout. I volunteered. I interviewed 14 clients about where they got stuck… Within two months, portal adoption across my book went <mark>from 22% to 61%</mark>.”</p><p class="small">Maya · insurance account manager, 3 years</p></div>
+<div class="excard"><span class="exlab">Pathline reads it as</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px"><span class="pill p-green">✓ Drives adoption of new tools</span><span class="pill p-green">✓ Launches without a playbook</span><span class="pill p-green">✓ Talks to users to find friction</span></div><div class="quote" style="margin-top:0">“…portal adoption across my book went <mark>from 22% to 61%</mark>…”<span class="src">Every skill quotes her own words</span></div></div>
+<div class="excard"><span class="exlab">Matched to</span><h3 style="margin-top:8px">Customer Success Manager, AI Agents</h3><p class="small" style="font-size:14px">Northdesk · AI support agents for e-commerce brands</p>
+<div style="margin-top:16px"><div class="row" style="justify-content:space-between;font-size:14px"><span>Keyword search</span><b>0 of 5</b></div><div class="track" style="background:var(--surf);height:10px;margin:6px 0 4px"><span style="left:0;width:2%;background:var(--mut)"></span></div><p class="small">Her resume says “client retention.” The posting says “churn reduction.”</p></div>
+<div style="margin-top:14px"><div class="row" style="justify-content:space-between;font-size:14px"><span>Pathline</span><b style="color:var(--green)">2 of 3 requirements</b></div><div class="track" style="background:var(--surf);height:10px;margin:6px 0 4px"><span style="left:0;width:67%;background:var(--green)"></span></div><p class="small">Same work, different words. Matched on the evidence.</p></div></div>
+</div><p class="small" style="margin-top:16px">Sample candidate and company, for illustration.</p></div></section>
+<section class="band cta"><div class="wrap ctag"><h2>Your experience counts for more than your title.</h2><a class="btn" href="#start" data-act="signup">Get started</a></div></section>`;
 
 const nextSteps=`<div class="panel sticky"><h3>What happens next</h3><div style="display:grid;gap:18px;margin-top:18px">${[['','Tell three short stories','What you built, fixed, and shipped. About 150 words each.'],['am','Describe your dream role','In your own words. We map the path from here to there.'],['bk','Meet when it’s mutual','Employers who opted in to career switchers reach out, and always reply with a decision.']].map(s=>`<div style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px"><div class="dot ${s[0]}" style="margin-top:2px"></div><div><b>${s[1]}</b><p class="small" style="font-size:15px">${s[2]}</p></div></div>`).join('')}</div></div>`;
 const f=(id,l,v,t='text',ac='')=>`<div class="field"><label for="${id}">${l}</label><input type="${t}" id="${id}" value="${esc(v)}" ${ac?`autocomplete="${ac}"`:''}></div>`;
@@ -461,7 +501,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');
   if(!a){const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go;return}
   const act=a.dataset.act,id=a.dataset.id;
-  if(act==='how'){document.getElementById('how').scrollIntoView({behavior:'smooth'})}
+  if(act==='example'){document.getElementById('example').scrollIntoView({behavior:'smooth'})}
   const wait=matchMedia('(prefers-reduced-motion:reduce)').matches?200:1500;
   if(act==='tostories'){const pt=path();if(!pt.dream.trim()){S.storyErr='dream';render();return}if(wc(pt.why)<15){S.storyErr='why';render();return}S.storyErr=false;if(pt.mode==='keep'){app.innerHTML=V.loading('Matching your stories to this role','Reusing your approved skills. Nothing new goes to employers.');window.scrollTo(0,0);setTimeout(()=>{location.hash='matches'},wait)}else location.hash='stories'}
   if(act==='whysample'){path().why=U.whySample;S.storyErr=false;render()}
