@@ -293,7 +293,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const wc=t=>(t.trim().match(/\S+/g)||[]).length;
 const allSk=()=>path().gapDone?[...skills,GAP[path().key].skill]:skills;
 const sk=id=>ALLSK.find(s=>s.id===id);
-function loadUser(id){U=PERS[id];C=U.c;skills=U.skills;Object.assign(S,{user:id,stories:[...U.stories],prev:null,qv:[0,0,0],rw:{},paths:U.paths(),cur:0,newDream:U.newDream,keep:true,storyErr:false,on:Object.fromEntries(ALLSK.map(s=>[s.id,true])),ed:{},editing:null,int:{...U.int},claim:1,sugg:'',suggAns:'',resume:U.returning?C.name.replace(' ','_')+'_Resume.pdf':null,matched:false,slot:null,translated:!!U.returning})}
+function loadUser(id){U=PERS[id];C=U.c;skills=U.skills;Object.assign(S,{user:id,stories:[...U.stories],prev:null,qv:[0,0,0],rw:{},paths:U.paths(),cur:0,newDream:U.newDream,keep:true,storyErr:false,on:Object.fromEntries(ALLSK.map(s=>[s.id,true])),ed:{},editing:null,int:{...U.int},drafts:{},claim:1,sugg:'',suggAns:'',resume:U.returning?C.name.replace(' ','_')+'_Resume.pdf':null,matched:false,slot:null,translated:!!U.returning})}
 const title=s=>S.ed[s.id]||s.t;
 const route=()=>location.hash.slice(1)||'welcome';
 const ro=[];
@@ -462,7 +462,7 @@ ${r.closes?`<div class="card" style="margin-top:20px;background:var(--amber-s);b
 <div class="panel sticky"><div class="facts"><div><span>Salary</span><span>${r.pay}</span></div><div><span>Your range</span><span>${C.pay}</span></div><div><span>Location</span><span>${r.lo}</span></div><div><span>Team</span><span>${r.size}</span></div><div><span>Hiring manager</span><span>${r.hm}</span></div></div>
 <div class="card" style="padding:14px;margin-bottom:16px"><b>You’ll always get a decision</b><p class="small" style="font-size:14px">${r.co} committed to reply to every interested candidate, yes or no. Never just silence.</p></div>
 ${it?`<span class="pill p-green">Interest sent</span><div class="status"><i class="d"></i><span>Sent with your approved profile and resume</span><i class="c"></i><span>${r.hm.split(',')[0]} is reviewing</span><i></i><span>A decision is guaranteed, yes or no</span></div><a class="btn ghost" style="width:100%;margin-top:16px" href="#interests">See all interests</a>`:
-`<label for="note">Add a line for ${r.hm.split(' ')[0]} (optional)</label><textarea id="note" style="min-height:90px" maxlength="200" placeholder="Why this role, in a sentence"></textarea><div style="margin-top:14px"><span style="font-weight:600;font-size:15px">Resume <span class="small" style="font-weight:500">Required to send interest</span></span>
+`<label for="note">Add a line for ${r.hm.split(' ')[0]} (optional)</label><textarea id="note" style="min-height:90px" maxlength="200" placeholder="Why this role, in a sentence">${esc(S.drafts[r.id]||'')}</textarea><div style="margin-top:14px"><span style="font-weight:600;font-size:15px">Resume <span class="small" style="font-weight:500">Required to send interest</span></span>
 ${S.resume?`<div class="card" style="padding:12px;margin-top:6px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span style="display:flex;gap:10px;align-items:center;min-width:0"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true" style="flex:none"><path d="M2 1h9l5 5v15H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 1v5h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><b style="overflow-wrap:anywhere">${esc(S.resume)}</b></span><span class="row" style="gap:12px"><label class="linkbtn" for="resume" style="margin:0;cursor:pointer">Replace</label><button class="linkbtn" data-act="rmresume">Remove</button></span></div>
 `:
 `<label for="resume" class="card" style="display:flex;gap:10px;align-items:center;justify-content:center;padding:16px;margin-top:6px;border-style:dashed;cursor:pointer;font-weight:700;color:var(--blue)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 13V2M4 7l5-5 5 5M2 16h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Attach a resume (PDF or Word)</label>`}
@@ -536,6 +536,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const id=e.target.id;
+  if(id==='note'){S.drafts[route().slice(5)]=e.target.value;return}
   if(id==='f-dream'||id==='n-dream'){const t=e.target.value,k=detect(t),el=document.getElementById(id==='f-dream'?'readas':'readas2');
     if(id==='f-dream'){path().dream=t;if(k)path().key=k}else S.newDream=t;
     el.innerHTML=k?`We read this as: <b>${P[k].label}</b>`:'Add a title or industry so we can map your path.';return}
