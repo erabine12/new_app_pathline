@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathline Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product, confident and warm; a shipped app, not a pitch deck
+   IDEA a transit map: your career is a route, roles are stops, bridge roles are transfers
+   PICTURE a thick route line with 45-degree bend from where you are, through a bridge stop, to your target
+   COLOUR white ground, metro blue route, amber bridge stops, green for evidence found, near-black ink
+   TYPE Figtree 800 for titles, Figtree for text
+   LAYOUT app bar on top; each screen a modest title then the working thing; two columns on laptop, one on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#10131a,#eef1f6);--mut:light-dark(#596170,#9aa3b2);--line:light-dark(#e3e6ec,#272c36);--surf:light-dark(#f4f6f9,#161a22);--blue:light-dark(#0a5cff,#4d8bff);--blue-s:light-dark(#e8f0ff,#16233d);--amber:#ffb400;--amber-s:light-dark(#fff5dc,#2e2610);--green:light-dark(#00874c,#2fc27f);--green-s:light-dark(#e3f6ec,#11291e);--red:light-dark(#c8241e,#ff6a62)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,32px)}
+h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:64px;padding-block:8px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.wm{display:inline-block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1;padding:0 .12em .25em;white-space:nowrap}
+.pl{position:relative}
+.ii{display:inline-block;position:relative;width:.4em;height:1em}
+.ii svg{position:absolute;left:0;bottom:-.3em;width:.4em;height:1.33em;overflow:visible}
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.nav a{padding:9px 12px;border-radius:999px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px}
+.nav a.on{background:var(--blue-s);color:var(--blue)}
+.nav .ct{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--blue);color:#fff;font-size:12px;margin-left:5px;padding:0 5px}
+.toggle{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+.toggle[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#10131a}
+.notes{background:var(--amber-s);border-bottom:1px solid color-mix(in srgb,var(--amber) 50%,transparent)}
+.notes .wrap{padding-block:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.notes b{font-size:14px;padding-top:2px}
+.notes ul{margin:0;padding-left:18px;font-size:15px}
+.screen{padding-block:clamp(28px,4vw,52px) 72px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.head p{color:var(--mut);margin-top:10px;max-width:62ch;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.small{font-size:13px;color:var(--mut)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.sticky{position:sticky;top:88px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.panel{background:var(--surf);border-radius:16px;padding:22px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-green{background:var(--green-s);color:var(--green)}
+.p-amber{background:var(--amber-s);color:light-dark(#7a5300,#ffc23d)}
+.p-blue{background:var(--blue-s);color:var(--blue)}
+.p-grey{background:var(--surf);color:var(--mut)}
+.quote{border-left:3px solid var(--green);padding:8px 0 8px 14px;margin-top:12px;font-size:15px}
+.quote mark{background:var(--green-s);color:inherit;padding:0 2px;border-radius:3px}
+.quote .src{display:block;font-size:13px;color:var(--mut);margin-top:4px}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+input[type=text],input[type=email],input[type=tel],input[type=password],select,textarea{width:100%;font-size:16px;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+.field{margin-bottom:18px}
+.wc{font-size:13px;color:var(--mut);text-align:right;margin-top:4px}
+.wc.over{color:var(--red);font-weight:700}
+.hero{background:var(--blue);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding-block:clamp(36px,6vw,80px)}
+.hero p{font-size:18px;opacity:.92;margin-top:16px;max-width:52ch}
+.hero .btn{background:#fff;color:#0a3fb8}
+.hero .btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.hero p.small{font-size:14px}
+.hero .small{color:#dbe6ff}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding-block:44px}
+.steps h3{margin:12px 0 6px}
+.steps p{color:var(--mut)}
+.dot{width:22px;height:22px;border-radius:50%;border:5px solid var(--blue);background:var(--bg)}
+.dot.am{border-color:var(--amber)}
+.dot.bk{border-color:var(--ink)}
+.skill{display:grid;gap:4px}
+.skill.off{opacity:.5}
+.skill .top2{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;margin:0}
+.sw input{width:20px;height:20px;accent-color:var(--blue)}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;font-size:14px}
+.flag{border:1.5px solid var(--amber);background:var(--amber-s)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.cmp>div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.cmp s{color:var(--mut)}
+.list{display:grid;gap:14px}
+.role{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;cursor:pointer;text-align:left;width:100%;font:inherit}
+.rt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.bm{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
+.bm[aria-pressed=true]{border-color:var(--blue);background:var(--blue-s);color:var(--blue)}
+.paths{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip .n{font-weight:500;opacity:.75;font-size:14px}
+.read{font-size:14px;margin-top:6px;color:var(--mut)}
+.read b{color:var(--ink)}
+.choice{display:grid;gap:10px;margin-top:8px}
+.choice label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;font-weight:400;margin:0}
+.choice label:has(input:checked){border-color:var(--blue);background:var(--blue-s)}
+.choice input{width:20px;height:20px;accent-color:var(--blue);margin-top:2px}
+.err{color:var(--red);font-weight:600;font-size:14px;margin-top:8px}
+.role:hover{border-color:var(--blue)}
+.role .meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.role .why{grid-column:1/-1;font-size:15px}
+.closes{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;font-size:15px;background:var(--amber-s);border-radius:10px;padding:8px 12px}
+.sec{margin:36px 0 14px}
+.sec p{color:var(--mut);margin-top:6px}
+.crit{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:16px 0;border-top:1px solid var(--line)}
+.ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px}
+.ic.y{background:var(--green);color:#fff}
+.ic.n{border:2px solid var(--mut);color:var(--mut)}
+.facts{display:grid;gap:10px;margin:14px 0 18px}
+.facts div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.facts span:first-child{color:var(--mut)}
+.facts span:last-child{font-weight:600;text-align:right}
+.status{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 12px;margin-top:12px}
+.status i{width:14px;height:14px;border-radius:50%;margin-top:5px;background:var(--line)}
+.status i.d{background:var(--green)}
+.status i.c{background:var(--amber)}
+.match{background:var(--ink);color:var(--bg)}
+.match .wrap{padding-block:clamp(32px,5vw,60px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.pair{display:flex;align-items:center;justify-content:center;gap:0}
+.av{width:clamp(76px,10vw,108px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(24px,3vw,34px);border:6px solid var(--bg)}
+.av.m{background:var(--blue);color:#fff}
+.av.h{background:var(--amber);color:#10131a}
+.pair .ln{height:10px;flex:1;max-width:160px;background:linear-gradient(90deg,var(--blue),var(--amber))}
+.msg{background:color-mix(in srgb,var(--bg) 10%,transparent);border-radius:16px;padding:18px 20px;margin-top:18px;font-size:17px}
+.msg .small{color:inherit;opacity:.7}
+.bars{display:grid;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:16px;background:var(--bg);border-radius:8px}
+.track span{position:absolute;top:0;bottom:0;border-radius:8px}
+.slots{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.slot{min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.slot[aria-pressed=true]{border-color:var(--blue);background:var(--blue-s);color:var(--blue)}
+.empty{text-align:center;padding:48px 20px}
+.loading{min-height:60vh;display:grid;place-items:center;text-align:center}
+.runner{display:flex;gap:14px;justify-content:center;margin-bottom:20px}
+.runner span{width:18px;height:18px;border-radius:50%;background:var(--blue);animation:hop 1s infinite ease-in-out}
+.runner span:nth-child(2){animation-delay:.15s;background:var(--amber)}
+.runner span:nth-child(3){animation-delay:.3s;background:var(--ink)}
+@keyframes hop{50%{transform:translateY(-10px)}}
+.draw{stroke-dasharray:2000;stroke-dashoffset:2000;animation:draw 1.6s .2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.runner span,.draw,.spin{animation:none;stroke-dashoffset:0}}
+@media(max-width:860px){.g2,.hero .wrap,.match .wrap{grid-template-columns:minmax(0,1fr)}.sticky{position:static}.steps{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.role{grid-template-columns:minmax(0,1fr)}.nav{margin-left:0;width:100%}.nav a{padding:8px 10px;font-size:14px}.fig{min-height:340px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#welcome" aria-label="Pathline home"><span class="wm" aria-hidden="true"><span class="pl">Pathl</span><span class="ii"><svg viewBox="0 0 40 133"><path id="logoPath" d="M-300 124H100M0 124L21 103V60" fill="none" stroke="var(--blue)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="31" r="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="7"/><circle id="logoA" cx="-300" cy="124" r="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="7"/><circle id="logoB" cx="100" cy="124" r="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="7"/></svg></span><span class="ne">ne</span></span></a>
+  <nav class="nav" id="nav"></nav>
+  <button class="toggle" id="notesBtn" aria-pressed="false">PM notes</button>
+</div></header>
+<div id="notes"></div>
+<main id="app"></main>
+<script>
+{
+let C={name:'Maya Torres',first:'Maya',now:'Account Manager, Commercial Insurance',co:'Brightline Mutual',years:'3',loc:'Sacramento, CA (open to SF hybrid)',pay:'$95k–$115k',target:'Product Manager, AI products'};
+const Q={anchor:['Tell us about a project you’re proud of.','Tell us about something you got off the ground with no playbook.'],
+pm:[['Tell us about a time you used data to decide what to fix first.','Tell us about a time you had to say no to a request, and how you decided.'],['Tell us about working with a technical team to change a product.','Tell us about explaining something technical to customers or colleagues.']],
+peng:[['Tell us about something you built that people actually used.','Tell us about learning a technical skill on your own.'],['Tell us about a time you explained a technical problem to people outside your team.','Tell us about a time you debugged a problem nobody else could.']],
+deploy:[['Tell us about getting a tool working inside a messy real-world setup.','Tell us about working on-site to solve a problem.'],['Tell us about a time a customer or stakeholder pushed back, and what you did.','Tell us about translating between technical and non-technical people.']],
+ops:[['Tell us about a process you set up that others still use.','Tell us about a time you used data to decide what to fix first.'],['Tell us about a time you coordinated work across teams or locations.','Tell us about a launch that didn’t go to plan, and what you did.']]};
+const GAP={ops:{covered:['launch','adopt','data','research'],need:'Coordinating work across teams',q:'Tell us about a time you coordinated work across teams or locations.',sample:'When our office moved to a new policy system, I coordinated the switchover across three groups: account managers, underwriting, and our IT contractor. I set up a shared tracker and a 15-minute check-in twice a week, and caught that underwriting’s forms weren’t mapped to the new fields two weeks before launch. We went live on schedule with no missed renewals.',skill:{id:'coord',t:'Coordinates work across teams',s:'Strong',q:'I <mark>coordinated the switchover across three groups</mark>',n:4}},
+deploy:{covered:['field','diagnose','translate','build'],need:'Handling pushback from a customer',q:'Tell us about a time a customer or stakeholder pushed back, and what you did.',sample:'Our biggest retail customer threatened to drop us after two failed audits. I flew out with our quality lead, walked their auditor through our new tablet checks line by line, and agreed to send them weekly data instead of quarterly reports. They renewed, and that weekly report became our standard for every major customer.',skill:{id:'pushback',t:'Handles customer pushback',s:'Strong',q:'<mark>agreed to send them weekly data</mark> instead of quarterly reports',n:4}}};
+
+const MSTORIES=[
+'When our agency moved small-business clients onto a new online claims portal, nobody owned the rollout. I volunteered. I interviewed 14 clients about where they got stuck, wrote a one-page setup guide, and ran weekly office hours. Within two months, portal adoption across my book went from 22% to 61%, and claim-status calls to our team dropped by about a third.',
+'Renewals were slipping in one of my segments and nobody knew why. I pulled 18 months of renewal data into a spreadsheet and found that restaurants whose first claim was slow to resolve churned at twice the normal rate. I proposed a 30-day check-in after any first claim. My manager piloted it on my accounts, and renewals in that group rose from 71% to 84%.',
+'When our quoting tool was redesigned, I volunteered to represent the account team. I collected complaints from 40 account managers, ranked them by how often they cost us a deal, and sat in on sprint reviews with the engineers to test changes before release. Three of my top five issues shipped in the next version.'];
+const MSKILLS=[
+{id:'launch',t:'Launches things without a playbook',s:'Strong',q:'nobody owned the rollout. <mark>I volunteered</mark>',n:1},
+{id:'adopt',t:'Drives adoption of new tools',s:'Strong',q:'portal adoption across my book went <mark>from 22% to 61%</mark>',n:1},
+{id:'research',t:'Talks to users to find friction',s:'Strong',q:'<mark>I interviewed 14 clients</mark> about where they got stuck',n:1},
+{id:'data',t:'Finds problems in data',s:'Strong',q:'found that restaurants whose first claim was slow to resolve <mark>churned at twice the normal rate</mark>',n:2},
+{id:'prio',t:'Prioritizes from customer feedback',s:'Moderate',q:'<mark>ranked them by how often they cost us a deal</mark>',n:3},
+{id:'eng',t:'Works alongside engineers',s:'Moderate',q:'<mark>sat in on sprint reviews with the engineers</mark> to test changes',n:3}];
+const R=[
+{id:'larder',t:'Founding Operations Associate',co:'Larder',about:'Inventory software for independent restaurants',size:'18 people',pay:'$95k–$110k',lo:'San Francisco, hybrid',k:'direct',fit:'Strong fit',why:'Their core job is getting small businesses to adopt new software. You’ve done exactly that, in another industry.',hm:'Dana Okafor, COO',crit:[['Has launched something with no playbook',1,'launch'],['Gets small businesses to adopt new tools',1,'adopt'],['Finds problems in messy data',1,'data'],['Comfortable with SQL (nice to have)',0,'Not in your stories. Larder says they’ll teach it.']]},
+{id:'kettle',t:'BizOps Associate',co:'Kettle Health',about:'Scheduling software for physical therapy clinics',size:'45 people',pay:'$105k–$120k',lo:'Remote (US)',k:'direct',fit:'Good fit',why:'They need someone who turns data into a recommendation and gets it adopted. Your renewal analysis is that, start to finish.',hm:'Sam Reyes, Head of BizOps',crit:[['Turns data into a recommendation',1,'data'],['Runs projects across teams',1,'eng'],['Builds processes that stick',1,'adopt'],['Financial modeling (nice to have)',0,'Not in your stories.']]},
+{id:'tandem',t:'Launch Lead, New Markets',co:'Tandem Freight',about:'Freight booking for regional carriers',size:'60 people',pay:'$100k–$115k',lo:'Sacramento, on-site 3 days',k:'direct',fit:'Good fit',why:'Opening a new market means onboarding skeptical small operators. Your claims-portal rollout is the same motion.',hm:'Lee Park, VP Growth',crit:[['Launched in a new setting from scratch',1,'launch'],['Talks to customers to find friction',1,'research'],['Comfortable traveling 25%',0,'You didn’t mention travel. Worth a quick yes or no.']]},
+{id:'coverwise',t:'Product Operations Associate',co:'Coverwise',about:'AI claims triage for insurance agencies',size:'70 people',pay:'$100k–$115k',lo:'San Francisco, hybrid',k:'bridge',fit:'Strong fit',why:'Their users are agents like your old team. You bring the domain; they teach you how product teams ship.',closes:'How product teams run: specs, launches, sprint planning',uses:'Your insurance knowledge',hm:'Priya Nair, Head of Product',crit:[['Talks to agency customers to find friction',1,'research'],['Runs launches with customers',1,'launch'],['Comfortable in sprint reviews',1,'eng'],['Has used AI tools at work (nice to have)',0,'Not yet. This role would give you that.']]},
+{id:'northdesk',t:'Customer Success Manager, AI Agents',co:'Northdesk',about:'AI support agents for e-commerce brands',size:'35 people',pay:'$90k–$110k',lo:'Remote (US)',k:'bridge',fit:'Good fit',why:'Account management, but the product is an AI agent. You’d learn how AI behaves with real customers.',closes:'Hands-on time with an AI product: tuning it, measuring it, explaining it',uses:'Keeping clients happy through change',hm:'Jordan Lee, Head of CS',crit:[['Manages a book of business accounts',1,'adopt'],['Explains new tools to non-technical users',1,'research'],['Curious about AI products',0,'Not in your stories, but your target role says it.']]},
+{id:'fieldnote',t:'Implementation Specialist',co:'Fieldnote AI',about:'AI note-taking for field service teams',size:'25 people',pay:'$85k–$100k',lo:'Oakland, hybrid',k:'bridge',fit:'Good fit',why:'You’d set up the AI for each new customer and report problems back to the ML team.',closes:'Configuring AI for real customers and working with an ML team',uses:'Rollout and training experience',hm:'Chris Adeyemi, Implementation Lead',crit:[['Has rolled out software to customers',1,'launch'],['Writes clear setup guides',1,'research'],['Basic spreadsheet analysis',1,'data']]},
+{id:'gridline',t:'Field Operations Associate',co:'Gridline Solar',about:'Residential solar installs for small towns',size:'120 people',pay:'$90k–$105k',lo:'Sacramento, hybrid',k:'direct',fit:'Strong fit',why:'They need someone to roll out new install processes across crews. Your portal rollout is the same job with different tools.',hm:'Ana Ruiz, Director of Operations',crit:[['Rolls out new processes to busy teams',1,'adopt'],['Launches without a playbook',1,'launch'],['Spots problems in operating data',1,'data'],['Comfortable on job sites (nice to have)',0,'Not in your stories.']]},
+{id:'voltcrate',t:'Customer Operations Specialist',co:'Voltcrate',about:'EV charging for apartment buildings',size:'40 people',pay:'$85k–$100k',lo:'Oakland, hybrid',k:'bridge',fit:'Good fit',why:'You’d keep property managers happy while chargers roll out building by building.',closes:'Climate-industry experience and hardware operations',uses:'Account management with business customers',hm:'Theo Grant, Head of Customer Ops',crit:[['Manages business accounts through change',1,'adopt'],['Talks to customers to find friction',1,'research'],['Familiar with EV or energy (nice to have)',0,'Not yet. This role would give you that.']]},
+{id:'sunward',t:'Deployment Program Coordinator',co:'Sunward Energy',about:'Battery storage for commercial buildings',size:'85 people',pay:'$95k–$110k',lo:'San Francisco, hybrid',k:'bridge',fit:'Good fit',why:'You’d coordinate installs across engineering, permitting and customers, start to finish.',closes:'Running multi-team programs end to end',uses:'Your launch and follow-through habits',hm:'Mei Lin, VP Deployment',crit:[['Coordinates work across teams',1,'eng'],['Launches without a playbook',1,'launch'],['Tracks progress with data',1,'data']]},
+{id:'parcelwise',t:'Customer Onboarding Lead',co:'Parcelwise',about:'Shipping software for small online retailers',size:'40 people',pay:'$95k–$112k',lo:'Remote (US)',k:'direct',fit:'Strong fit',why:'New retailers sign up and stall before their first shipment. Getting reluctant small businesses live is what you did with the claims portal.',hm:'Marisol Vega, Head of Customer Experience',crit:[['Gets small businesses live on new software',1,'adopt'],['Finds where users get stuck',1,'research'],['Uses data to decide what to fix',1,'data']]},
+{id:'brightfield',t:'Community Solar Launch Associate',co:'Brightfield Power',about:'Community solar for apartment renters',size:'65 people',pay:'$90k–$105k',lo:'Sacramento, hybrid',k:'direct',fit:'Good fit',why:'Each new project means signing up skeptical subscribers in a new town. You’ve run that kind of rollout before.',hm:'Kofi Mensah, Launch Manager',crit:[['Launches in new places without a playbook',1,'launch'],['Explains new things to wary customers',1,'research'],['Tracks sign-ups with data',1,'data']]},
+{id:'plantstack',t:'Junior Product Engineer',co:'Plantstack',about:'Maintenance software for factories',size:'35 people',pay:'$120k–$138k',lo:'Oakland, hybrid',k:'direct',fit:'Strong fit',why:'Their users are maintenance techs. You’ve shipped a tool a plant floor actually used, and rebuilt it after watching them.',hm:'Lena Fischer, CTO',crit:[['Has shipped software real users rely on',1,'build'],['Rebuilds based on what users do',1,'iterate'],['Writes Python',1,'selfcode']]},
+{id:'ironclad',t:'Field Deployment Engineer',co:'Ironclad Sensors',about:'Vibration sensors for industrial equipment',size:'110 people',pay:'$118k–$140k',lo:'Bay Area, travel 50%',k:'direct',fit:'Strong fit',why:'You’d install sensors at customer plants and make the data make sense to their teams. That’s your vendor story, from the other side.',hm:'Sam Patel, Director of Deployment',crit:[['Works on-site with plant teams',1,'field'],['Reads machine data to find problems',1,'diagnose'],['Explains findings to customers',1,'translate']]},
+{id:'tally',t:'Product Engineer, Shop Floor',co:'Tally',about:'Quality-tracking software for manufacturers',size:'30 people',pay:'$125k–$145k',lo:'San Francisco, hybrid',k:'direct',fit:'Strong fit',why:'They hire engineers who’ve worked a factory floor. You already built the simplest version of their product yourself.',hm:'Ravi Shah, Head of Engineering',crit:[['Has shipped software real users rely on',1,'build'],['Changes the product based on what users do',1,'iterate'],['Comfortable writing Python',1,'selfcode'],['Production web stack experience (nice to have)',0,'Not in your stories. Tally pairs new engineers for the first month.']]},
+{id:'linework',t:'Software Engineer, Operator Tools',co:'Linework',about:'Work instructions software for assembly lines',size:'55 people',pay:'$120k–$140k',lo:'Oakland, hybrid',k:'direct',fit:'Good fit',why:'Their users are line operators. You know what makes a tablet tool get used on a shift, and what makes it get ignored.',hm:'Grace Wu, Engineering Manager',crit:[['Builds tools for frontline workers',1,'build'],['Learns from watching users',1,'field'],['Computer science fundamentals',0,'Not in your stories. Worth a line in your note.']]},
+{id:'forgeworks',t:'Internal Tools Engineer',co:'Forgeworks',about:'Contract electronics manufacturing',size:'200 people',pay:'$110k–$130k',lo:'Fremont, on-site',k:'bridge',fit:'Strong fit',why:'You’d build tools for their plants inside a real engineering team.',closes:'Working in a shared codebase with code review',uses:'Your plant knowledge',hm:'Omar Haddad, IT Director',crit:[['Writes code to fix plant problems',1,'selfcode'],['Diagnoses issues from machine data',1,'diagnose'],['Works directly with operators',1,'field']]},
+{id:'conveyor',t:'Solutions Engineer',co:'Conveyor',about:'Warehouse automation software',size:'80 people',pay:'$115k–$135k',lo:'Oakland, hybrid',k:'bridge',fit:'Good fit',why:'Half engineering, half customer. You’d find what’s breaking at customer sites and work with the product team to fix it.',closes:'Shipping fixes into a production product with an engineering team',uses:'Explaining technical problems to customers',hm:'Hana Ito, Head of Solutions',crit:[['Explains technical issues to non-engineers',1,'translate'],['Diagnoses problems from data',1,'diagnose'],['SQL (nice to have)',0,'Not in your stories.']]},
+{id:'relay',t:'Deployment Strategist',co:'Relay Robotics',about:'Picking robots for warehouses',size:'150 people',pay:'$120k–$145k',lo:'San Francisco, travel 40%',k:'direct',fit:'Strong fit',why:'Deployment here means making software work inside a messy physical operation. That’s your job today.',hm:'Alex Moreno, Head of Deployment',crit:[['Gets tools working on a real floor',1,'build'],['Spends time on-site with operators',1,'field'],['Explains technical problems to customers',1,'translate'],['Handles customer pushback',1,'pushback']]},
+{id:'meridian',t:'Forward Deployed Analyst',co:'Meridian Supply',about:'Supply chain planning software',size:'120 people',pay:'$115k–$135k',lo:'Remote, travel 30%',k:'direct',fit:'Good fit',why:'You’d embed with manufacturing customers and turn their messy data into a plan they trust.',hm:'Priyanka Rao, VP Customer Engineering',crit:[['Finds the story in operating data',1,'diagnose'],['Builds quick tools with code',1,'selfcode'],['Enterprise customer experience',0,'Not yet. Your bridge roles close this.']]},
+{id:'stackline',t:'Implementation Engineer',co:'Stackline',about:'ERP software for mid-size manufacturers',size:'90 people',pay:'$105k–$125k',lo:'Oakland, hybrid',k:'bridge',fit:'Good fit',why:'You’d run new customers’ rollouts from kickoff to go-live, in plants like yours.',closes:'Enterprise customer rollouts, start to finish',uses:'Your manufacturing know-how',hm:'Dev Malhotra, Implementation Lead',crit:[['Rolls out tools to plant teams',1,'build'],['Talks plant managers through problems',1,'translate'],['Diagnoses data issues',1,'diagnose']]}];
+const P={pm:{label:'Product Manager, AI products',short:'Product Manager',sub:'AI products, the target',bridge:'Product ops or AI customer success',roles:['larder','kettle','tandem','coverwise','northdesk','fieldnote'],extra:'parcelwise',missing:'Hands-on work with AI tools, and a formal product title. That’s normal for a switcher. Your matches include bridge roles that close both gaps.'},
+ops:{label:'Operations Lead, climate tech',short:'Operations Lead',sub:'Climate tech, the target',bridge:'Customer ops or deployment',roles:['gridline','larder','tandem','voltcrate','sunward'],extra:'brightfield',missing:'Experience in climate or energy. That’s normal for a switcher. Your bridge roles close that gap.'},
+peng:{label:'Product Engineer, B2B software',short:'Product Engineer',sub:'B2B software, the target',bridge:'Internal tools or solutions engineering',roles:['tally','linework','forgeworks','conveyor'],extra:'plantstack',missing:'Professional engineering habits, like code review and a shared production codebase. That’s normal for a switcher. Your bridge roles close that gap.'},
+deploy:{label:'Deployment Strategist, enterprise software',short:'Deployment Strategist',sub:'Enterprise software, the target',bridge:'Implementation or solutions engineering',roles:['relay','meridian','stackline','conveyor'],extra:'ironclad',missing:'Experience with enterprise software customers. That’s normal for a switcher. Your bridge roles close that gap.'}};
+const DREAM1='A product manager role at an AI company, ideally building tools for small businesses or insurance teams. I want to talk to customers, write specs, and work closely with engineers on how the AI behaves.';
+const WHY1='I’ve spent three years watching good tools fail because nobody worked out how real people would use them. The best part of my job has been the rollout: talking to clients, finding where they get stuck, and fixing it with the people who build the product. I want to do that work full time, closer to where products get made.';
+const WHY2='Every rollout I’ve run came down to getting busy people to change how they work. I’d rather do that for solar and batteries than for insurance forms. Clean energy has the same adoption problem I’ve spent three years solving, with much higher stakes.';
+const stepRx=/stepping[- ]stone|springboard|for now|until i|before i (move|go)|eventually|in the meantime|a way to get/i;
+const DREAM2='An operations lead at a climate or clean energy startup, running launches in the field and building the processes a growing team runs on.';
+const detect=t=>/deploy|forward[- ]deployed|implementation|embedding with customers/i.test(t)?'deploy':/product engineer|software engineer|full[- ]stack|ship(ping)? features/i.test(t)?'peng':/climate|energy|solar|battery|\bev\b|operations|ops\b/i.test(t)?'ops':/product|\bpm\b|\bai\b|software/i.test(t)?'pm':null;
+const PERS={
+maya:{c:C,from:{l:'Account Manager',s:'Insurance, today'},stories:MSTORIES,skills:MSKILLS,newDream:DREAM2,whySample:WHY2,
+ paths:()=>[{dream:DREAM1,why:WHY1,key:'pm',saved:{},gap:''}],int:{},
+ flag:['Led product strategy for the quoting tool redesign','Represented 40 account managers in a product redesign'],
+ sugg:{n:3,hint:'Influencing what gets built',q:'When the engineers reviewed your list, how did they decide which issues to take on, and what was your part in that?'},
+ match:{role:'coverwise',pi:0,hi:'PN',msg:'Hi Maya, your claims-portal rollout is almost exactly our problem. We’re putting AI claim triage in front of agencies next quarter, and the hard part isn’t the model, it’s getting agents to trust it and use it. You’ve done that. Up for a 20-minute call this week?',you:[95,115],them:[100,115],lo:80,hi2:130}},
+nina:{c:{name:'Nina Alvarez',first:'Nina',now:'Process Engineer, Food Manufacturing',co:'Cascade Foods',years:'2',loc:'Oakland, CA (open to SF hybrid)',pay:'$115k–$140k'},from:{l:'Process Engineer',s:'Manufacturing, today'},returning:true,newDream:'',whySample:'',
+ stories:['Our packaging line lost about 40 minutes a shift to unplanned stops, and nobody could say why. I taught myself enough Python to pull the line sensor data into a simple dashboard, then sat with the night-shift operators for a week to label what each stop actually was. Two causes explained most of it. We fixed a jam-prone guide rail and changed one changeover step, and downtime fell by about half.',
+ 'Operators kept a paper log of quality checks that got typed up days later. I built a small web form on a tablet at each station, using Flask and a shared spreadsheet as the database. The first version had too many fields and nobody used it. After watching two shifts, I cut it to four taps per check. Within a month every station was using it, and quality holds dropped from three days to same-shift.',
+ 'When a new filler machine kept rejecting good bottles, the vendor blamed our operators. I pulled the reject logs, found the rejects spiked whenever line speed changed, and walked the vendor’s engineer and our plant manager through the pattern on the floor. The vendor shipped a firmware fix two weeks later, and I wrote the one-page guide operators still use for speed changes.'],
+ skills:[{id:'build',t:'Builds tools people actually use',s:'Strong',q:'Within a month <mark>every station was using it</mark>',n:2},
+ {id:'iterate',t:'Iterates from user behavior',s:'Strong',q:'<mark>After watching two shifts, I cut it to four taps per check</mark>',n:2},
+ {id:'selfcode',t:'Writes code to solve real problems',s:'Moderate',q:'I <mark>taught myself enough Python</mark> to pull the line sensor data into a simple dashboard',n:1},
+ {id:'field',t:'Works side by side with operators',s:'Strong',q:'<mark>sat with the night-shift operators for a week</mark>',n:1},
+ {id:'diagnose',t:'Diagnoses problems from data',s:'Strong',q:'found the <mark>rejects spiked whenever line speed changed</mark>',n:3},
+ {id:'translate',t:'Explains technical problems to non-engineers',s:'Strong',q:'<mark>walked the vendor’s engineer and our plant manager through the pattern</mark>',n:3}],
+ paths:()=>[{dream:'A product engineer role at a B2B software company, building tools for people who work in factories or warehouses. I want to ship features end to end and learn from senior engineers.',why:'I’ve spent two years writing scripts on the side of my real job, and my best days are when an operator uses something I built without me explaining it. I want to build software full time, for people who do physical work, alongside engineers who can teach me to do it properly.',key:'peng',saved:{tally:1,conveyor:1},gap:''},
+  {dream:'A deployment strategist role, embedding with customers to get enterprise software working inside their real operations, with plenty of time on-site.',why:'My best work happens on the floor, not at a desk: watching how people really work, then making a tool fit. Deployment is that job with better software. I like being the person who makes something work in a messy real place.',key:'deploy',saved:{relay:1},gap:GAP.deploy.sample,mode:'add',gapDone:true}],
+ int:{relay:{note:'',resume:true}},
+ sugg:{n:3,hint:'Writing documentation people rely on',q:'How do you know operators still use the speed-change guide, and what changed once they had it?'},
+ flag:['Full-stack software engineer with production experience','Built and shipped an internal web app used by every station'],
+ match:{role:'relay',pi:1,hi:'AM',msg:'Hi Nina, the tablet checks you built are what we do in week one at every new site: find what operators actually need and cut everything else. Our next deployment is a frozen-food plant in Fresno. Want to talk this week?',you:[115,140],them:[120,145],lo:100,hi2:160}}};
+const KW={parcelwise:['customer onboarding','e-commerce','SaaS','implementation','Zendesk'],brightfield:['community solar','renewable energy','sales','outreach','CRM'],plantstack:['React','TypeScript','product engineering','CMMS','Python'],ironclad:['field engineering','IoT','sensors','industrial','vibration analysis'],larder:['operations','SaaS','customer onboarding','restaurant tech','SQL'],kettle:['business operations','financial modeling','SaaS metrics','healthcare','SQL'],tandem:['go-to-market','logistics','market expansion','B2B sales','freight'],coverwise:['product operations','insurance','agile','AI/ML','Jira'],northdesk:['customer success','SaaS','AI','churn reduction','e-commerce'],fieldnote:['implementation','onboarding','SaaS','field service','AI'],gridline:['field operations','solar','process improvement','scheduling','construction'],voltcrate:['customer operations','EV charging','property management','hardware','support'],sunward:['program management','energy storage','deployment','permitting','cross-functional'],tally:['product engineering','React','TypeScript','manufacturing','Python'],linework:['software engineering','JavaScript','computer science','manufacturing','APIs'],forgeworks:['internal tools','Python','SQL','manufacturing','ERP'],conveyor:['solutions engineering','warehouse automation','SQL','APIs','customer-facing'],relay:['deployment','robotics','warehouse operations','customer-facing','travel'],meridian:['forward deployed','supply chain','data analysis','enterprise customers','Python'],stackline:['implementation','ERP','manufacturing','enterprise software','project management']};
+PERS.maya.kw=['account management','insurance','commercial lines','renewals','claims','client retention','Salesforce'];
+PERS.nina.kw=['process engineering','manufacturing','lean','OEE','root cause analysis','Python','quality control'];
+const ALLSK=[...MSKILLS,...PERS.nina.skills,...Object.values(GAP).map(g=>g.skill)];
+let U=PERS.maya,skills=MSKILLS;
+const NOTES={
+welcome:['Positioning: matched on what you’ve done, not your title. That’s where LinkedIn and Indeed fail career switchers.','Wedge: early-career switchers (1–4 years) heading into 0→1 roles. Keyword matching fails them most.','Cold start, honestly: two sample candidates and a handful of roles from employers who opted in to career switchers, all labeled as sample data.','Not building: employer dashboard, messaging, scheduling, resume parsing.'],
+start:['Sign-up collects who you are and where you work today. Direction comes later, in your own words.','No resume upload. For switchers, the resume is where keyword matching goes wrong.','Returning users sign in and land on their saved paths. In the demo, sign-in loads a second candidate, Nina (process engineer → product engineer or deployment strategist), to show the product works beyond one story.'],
+newpath:['A new dream role starts a new path without losing the old one. Saved roles stay attached to the path they came from.','Candidates choose whether to reuse their stories. Reusing keeps effort low; new stories fit a very different direction, and old drafts stay one click away.'],
+stories:['Unit of signal: three short stories plus a few hard facts, not a resume. Titles hide what switchers have done; stories show it.','One anchor question everyone answers, so employers can compare. Two tailored to the dream role, drawn from what those hiring managers actually ask for.','Any question can be swapped. Nobody should have to invent a story to fit a prompt.','On a new path we only ask for missing evidence. The same criteria that drive matching drive the questions.'],
+story:['Basics come first because the dream role decides which story questions get asked. Destination before evidence.','Unit of signal: three short stories plus a few hard facts, not a resume. Titles hide what switchers have done; stories show it.','One anchor question everyone answers, so employers can compare. Two tailored to the dream role, drawn from what those hiring managers actually ask for.','Any question can be swapped. Nobody should have to invent a story to fit a prompt.','On a new path we only ask for missing evidence. The same criteria that drive matching drive the questions.','Dream role is free text. The AI reads it into a target the candidate can see and correct.','Every path asks “why this kind of work.” Motivation is a hiring manager’s first question about a switcher, so it goes up front instead of waiting for the interview.','It asks about the work, not the title, so it reads right on bridge roles too. The AI flags “stepping stone” language but never writes the why for you; it only matters if it’s yours.'],
+translation:['The AI translates stories into transferable skills, but every claim must quote the candidate’s own words.','The candidate approves their translation before any employer sees it. They control what’s said about them.','Weak evidence becomes a question, not a claim. The AI asks what happened; it never writes the result for the candidate.','When the AI isn’t sure a claim is supported, it says so instead of deciding for the candidate. It starts from what their words show directly and lets them choose.','Uncertainty is shown, not hidden. A profile that oversells loses trust in the first interview; one that undersells loses the match.'],
+matches:['Two lists: direct-fit roles open to any background, and bridge roles that close a named gap toward the target.','The path view is candidate-only. Employers just see a strong fit for their role, never “stepping stone.”','Fit is shown as plain labels and reasons, not a fake-precise score.','Save roles and explore another dream role. Exploring a new direction never costs you the work you’ve done.','Refresh checks for newly posted roles on the candidate’s schedule; new ones are marked New. Not building yet: email or push digests, which would be the natural next step.'],
+role:['With PM notes on, this page shows keywords vs. evidence side by side: the founders’ third pain point made visible. The same candidate scores low on keywords and high on evidence. It stays out of the candidate view to keep the flow clean.','Fit is shown criterion by criterion, with evidence, not as a keyword score.','Gaps are shown honestly. Hiding them just moves the rejection later.','Resume is required to send interest, but not to get matched. Stories decide who you’re matched with; the resume is what a hiring manager expects before a real conversation, and requiring it keeps Pathline credible as a recruiting platform.','Hiring managers see the stories and translation first, with the resume behind them, so the evidence leads even after the resume arrives.','Employers on Pathline commit to replying to every interested candidate with a decision. No silent rejections; that’s the fix for “shouting into a void.” We chose a guaranteed answer over a fixed deadline, because a deadline employers miss breaks trust faster than no promise.'],
+interests:['Every interest has a visible status and a decision date. No silent rejections.','Demo shortcut is labeled so the reviewer can see the mutual match without waiting.'],
+match:['The moment of connection: both sides opted in, the outreach references the work rather than the title, and salary is already known to overlap.','Next step is a 20-minute intro, not an application form. The translated profile already did that job.']};
+const S={signin:false,notes:false,ed:{},editing:null,int:{},matched:false,slot:null,notes:false,translated:false};
+loadUser('maya');
+const app=document.getElementById('app');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wc=t=>(t.trim().match(/\S+/g)||[]).length;
+const allSk=()=>path().gapDone?[...skills,GAP[path().key].skill]:skills;
+const sk=id=>ALLSK.find(s=>s.id===id);
+function loadUser(id){U=PERS[id];C=U.c;skills=U.skills;Object.assign(S,{user:id,stories:[...U.stories],prev:null,qv:[0,0,0],rw:{},paths:U.paths(),cur:0,newDream:U.newDream,keep:true,storyErr:false,on:Object.fromEntries(ALLSK.map(s=>[s.id,true])),ed:{},editing:null,int:{...U.int},claim:1,sugg:'',suggAns:'',resume:U.returning?C.name.replace(' ','_')+'_Resume.pdf':null,matched:false,slot:null,translated:!!U.returning})}
+const title=s=>S.ed[s.id]||s.t;
+const route=()=>location.hash.slice(1)||'welcome';
+const ro=[];
+const path=()=>S.paths[S.cur];
+const PK=()=>P[path().key];
+
+function nav(){
+  const r=route(),n=Object.keys(S.int).length;
+  const items=[['story','Story'],['translation','Translation'],['matches','Matches'],['interests','Interests']];
+  if(r==='welcome'||r==='start'){document.getElementById('nav').innerHTML=`<a href="#welcome" class="${r==='welcome'?'on':''}">For candidates</a><a href="#start" data-act="signin" class="${r==='start'&&S.signin?'on':''}">Log in</a>`}else
+  document.getElementById('nav').innerHTML=items.map(([h,l])=>`<a href="#${h}" class="${r===h||(h==='story'&&r==='stories')||(h==='matches'&&(r.startsWith('role-')||r==='newpath'))||(h==='interests'&&r==='match')?'on':''}">${l}${h==='interests'&&n?`<span class="ct">${n}</span>`:''}</a>`).join('');
+  const key=r.startsWith('role-')?'role':r;
+  document.getElementById('notes').innerHTML=S.notes&&NOTES[key]?`<div class="notes"><div class="wrap"><b>Why this screen</b><ul>${NOTES[key].map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:'';
+}
+
+function drawPath(svg,big){
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+    const lc=big?'#fff':'var(--blue)',tc=big?'#fff':'var(--ink)',mc=big?'#dbe6ff':'var(--mut)',bg=big?'#0a5cff':'var(--bg)';
+    const pk=big?P.pm:PK();
+    const fr=big?PERS.maya.from:U.from;
+    const st=big?[{l:'Where you are',s:'Your current role',c:tc},{l:'Bridge roles',s:'Great opportunities that build new skills',c:'#ffb400'},{l:'Your dream role',s:'Wherever you want to go',c:tc}]:[{l:fr.l,s:fr.s,c:tc},{l:'Bridge role',s:pk.bridge,c:'#ffb400'},{l:pk.short,s:pk.sub,c:tc}];
+    let p,pts;
+    if(W<520){
+      const x=36,y0=30,y1=H-40;pts=[[x,y0],[x,(y0+y1)/2],[x,y1]];p=`M${x} ${y0}V${y1}`;
+      svg.innerHTML=`<path class="${big?'draw':''}" d="${p}" stroke="${lc}" stroke-width="10" stroke-linecap="round" fill="none"/>`+pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="13" fill="${bg}" stroke="${st[i].c}" stroke-width="6"/><text x="${x+30}" y="${q[1]-2}" fill="${tc}" font-weight="800" font-size="17">${st[i].l}</text><text x="${x+30}" y="${q[1]+18}" fill="${mc}" font-size="14">${st[i].s}</text>`).join('');
+      return;
+    }
+    const pad=34,yL=H*.72,yH=H*.30,d=yL-yH,bx=W*.42,cx=bx+d;
+    pts=[[pad,yL],[bx,yL],[W-pad,yH]];
+    p=`M${pad} ${yL}H${bx}L${cx} ${yH}H${W-pad}`;
+    const lab=(q,i)=>{const anc=i===0?'start':i===2?'end':'middle',x=i===0?q[0]-14:i===2?q[0]+16:q[0],ty=i===1?q[1]+42:q[1]-54;return `<text x="${x}" y="${ty}" text-anchor="${anc}" fill="${tc}" font-weight="800" font-size="17">${st[i].l}</text><text x="${x}" y="${ty+19}" text-anchor="${anc}" fill="${mc}" font-size="14">${st[i].s}</text>`};
+    svg.innerHTML=`<path class="${big?'draw':''}" d="${p}" stroke="${lc}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`+pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i===2?16:13}" fill="${bg}" stroke="${st[i].c}" stroke-width="${i===2?7:6}"/>`).join('')+pts.map(lab).join('');
+  };
+  const o=new ResizeObserver(draw);o.observe(svg);ro.push(o);
+}
+
+const V={};
+V.welcome=()=>`<section class="hero"><div class="wrap"><div><h1>Matched on what you’ve done, not what you’ve been called.</h1><p>Pathline helps career switchers find roles where their experience already transfers, and the bridge roles that get them where they’re going.</p><div class="row" style="margin-top:28px"><a class="btn" href="#start" data-act="signup">Get started</a><button class="btn ghost" data-act="how">How it works</button></div><p class="small" style="margin-top:14px">Free for candidates. Every employer here replies with a decision. Never silence.</p></div><div class="fig"><svg data-path="big" aria-label="A route from your current role, through bridge roles, to your dream role"></svg></div></div></section>
+<section class="wrap steps" id="how"><div><div class="dot"></div><h3>Tell three short stories</h3><p>Not a resume. What you built, what you fixed, who you worked with. About 150 words each.</p></div><div><div class="dot am"></div><h3>Approve your translation</h3><p>We turn your stories into skills other industries hire for, each backed by your own words. You decide what employers see.</p></div><div><div class="dot bk"></div><h3>Meet when it’s mutual</h3><p>Employers here opted in to career switchers and always reply with a decision, yes or no. No void.</p></div></section>`;
+
+const nextSteps=`<div class="panel sticky"><h3>What happens next</h3><div style="display:grid;gap:18px;margin-top:18px">${[['','Tell three short stories','What you built, fixed, and shipped. About 150 words each.'],['am','Describe your dream role','In your own words. We map the path from here to there.'],['bk','Meet when it’s mutual','Employers who opted in to career switchers reach out, and always reply with a decision.']].map(s=>`<div style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px"><div class="dot ${s[0]}" style="margin-top:2px"></div><div><b>${s[1]}</b><p class="small" style="font-size:15px">${s[2]}</p></div></div>`).join('')}</div></div>`;
+const f=(id,l,v,t='text',ac='')=>`<div class="field"><label for="${id}">${l}</label><input type="${t}" id="${id}" value="${esc(v)}" ${ac?`autocomplete="${ac}"`:''}></div>`;
+const two=x=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:0 18px">${x}</div>`;
+V.start=()=>S.signin?`<div class="wrap screen"><div class="g2"><div style="max-width:520px"><h1>Welcome back</h1><p style="color:var(--mut);font-size:17px;margin:10px 0 28px">Sign in to see your saved paths and matches.</p>
+${f('l-email','Email or username','nina.alvarez@example.com','email','username')}${f('l-pw','Password','demo-password','password','current-password')}
+<button class="btn" style="width:100%" data-act="dosignin">Sign in</button>
+<p style="margin-top:18px">New to Pathline? <button class="linkbtn" data-act="signup">Create a profile</button></p>
+<p class="small" style="margin-top:6px">Demo: signs you in as a second sample candidate, Nina, who already has two dream roles saved. No account is checked.</p></div>${nextSteps}</div></div>`:
+`<div class="wrap screen"><div class="g2"><div><h1>Create your Pathline profile</h1><p style="color:var(--mut);font-size:17px;margin:10px 0 20px;max-width:52ch">Two minutes here, then three short stories. No resume upload, no cover letters.</p>
+<p style="margin-bottom:22px">Already have an account? <button class="linkbtn" data-act="signin">Sign in here</button></p>
+${two(f('s-first','First name','Maya','text','given-name')+f('s-last','Last name','Torres','text','family-name'))}
+${two(f('s-email','Email','maya.torres@example.com','email','email')+f('s-phone','Phone number','(916) 555-0142','tel','tel'))}
+${two(f('s-co','Current company',C.co,'text','organization')+f('f-now','Current role',C.now,'text','organization-title'))}
+<div class="field"><label for="s-yrs">Years of work experience</label><select id="s-yrs">${['Less than 1','1–2','3–4','5+'].map(o=>`<option ${o==='3–4'?'selected':''}>${o}</option>`).join('')}</select></div>
+<a class="btn" href="#story" data-act="create" style="width:100%">Create profile and continue</a>
+<p class="small" style="margin-top:10px">Demo: fields are pre-filled with a fictional sample candidate, Maya. No account is created. Your company name stays off your Pathline profile; employers see it only on the resume you attach when you apply.</p></div>
+${nextSteps}</div></div>`;
+
+const qtext=i=>i===0?Q.anchor[S.qv[0]]:Q[path().key][i-1][S.qv[i]];
+const storyBox=(i,lab)=>`<div class="field"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="pill ${i===0?'p-grey':'p-blue'}">${i===0?'Everyone answers this one':'Tailored to your dream role'}</span><button class="linkbtn" data-act="swapq" data-i="${i}">Try a different question</button></div><label for="st${i}">${lab||qtext(i)}</label><textarea id="st${i}" data-st="${i}" placeholder="About 150 words">${esc(S.stories[i])}</textarea><div class="row" style="justify-content:space-between;margin-top:4px">${S.prev&&S.prev[i]!==S.stories[i]?`<button class="linkbtn" data-act="prev" data-i="${i}">Use my previous draft</button>`:'<span></span>'}<div class="wc ${wc(S.stories[i])>160?'over':''}" id="wc${i}" style="margin:0">${wc(S.stories[i])} / 150 words</div></div></div>`;
+const steps=n=>`<div class="row" style="gap:10px;margin-bottom:14px"><span class="pill ${n===1?'p-blue':'p-grey'}">Step 1 · The basics</span><span class="pill ${n===2?'p-blue':'p-grey'}">Step 2 · Your stories</span></div>`;
+const errMsg=()=>S.storyErr?`<p class="err">${S.storyErr==='why'?'Add a few sentences on why this kind of work, at least 15 words.':S.storyErr==='dream'?'Describe your dream role so we can tailor your questions.':(path().mode==='add'?'Your new story':'Each story')+' needs at least 30 words so we have evidence to work with.'}</p>`:'';
+V.story=()=>{const pt=path(),k=detect(pt.dream);return `<div class="wrap screen">${steps(1)}<div class="head"><div><h1>Where do you want to go?</h1><p>Start with the destination. Your dream role decides which story questions we ask next.</p></div></div>
+<div class="g2"><div>
+<div class="field"><label for="f-dream">Describe your dream role</label><textarea id="f-dream" style="min-height:140px" placeholder="Titles, industries, the kind of work you want to do day to day">${esc(pt.dream)}</textarea><p class="read" id="readas">${k?`We read this as: <b>${P[k].label}</b>`:'Add a title or industry so we can map your path.'}</p></div>
+<div class="field"><label for="f-why">Why this kind of work? <span class="small" style="font-weight:500">Shown to employers</span></label><textarea id="f-why" style="min-height:140px" placeholder="What draws you to this work, and what you’d bring to it. About 75 words.">${esc(pt.why)}</textarea><div class="row" style="justify-content:space-between;margin-top:4px"><span></span><div class="wc" id="wcy" style="margin:0">${wc(pt.why)} / 75 words</div></div><p class="read" id="whynote" style="${stepRx.test(pt.why)?'':'display:none;'}color:light-dark(#7a5300,#ffc23d)">This reads like the role is a step toward something else. Employers respond better to why this work matters to you now.</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:0 18px"><div class="field"><label for="f-pay">Salary range <span class="small" style="font-weight:500">Shown to employers</span></label><input type="text" id="f-pay" value="${C.pay}"></div>
+<div class="field"><label for="f-loc">Location</label><input type="text" id="f-loc" value="${esc(C.loc)}"></div></div>
+<button class="btn" style="width:100%" data-act="tostories">${pt.mode==='keep'?'Find my matches':'Continue to your stories'}</button>${errMsg()}
+${S.cur>0&&U.whySample&&!pt.why?`<button class="linkbtn" data-act="whysample" style="margin-top:8px">Demo: fill with a sample answer</button>`:''}</div>
+<div class="panel sticky"><h3>Why we ask this first</h3><p class="small" style="font-size:15px;margin-top:8px">Your stories are the evidence. Your dream role tells us which evidence matters. A product role and an operations role ask for different things, so your questions change with your answer here.</p>
+<div style="margin-top:16px;display:grid;gap:10px"><div class="row" style="gap:10px"><div class="dot"></div><span>Destination and motivation</span></div><div class="row" style="gap:10px"><div class="dot am"></div><span>Stories tailored to that destination</span></div><div class="row" style="gap:10px"><div class="dot bk"></div><span>Your translation and matches</span></div></div></div></div></div>`};
+const sideS=(pt,btn)=>`<div class="panel sticky"><span class="small">Questions tailored to</span><h3 style="margin-top:4px">${P[pt.key].label}</h3><p class="small" style="font-size:15px;margin-top:6px">${esc(pt.dream.split(/\s+/).slice(0,18).join(' '))}…</p><a href="#story" class="linkbtn" style="display:inline-block;text-decoration:none">Edit the basics</a>
+<button class="btn" style="width:100%;margin-top:16px" data-act="translate">${btn}</button>${errMsg()}
+<p class="small" style="margin-top:10px">Demo: the translation and matches are pre-computed for ${C.first}’s sample stories and dream roles.</p></div>`;
+V.stories=()=>{const pt=path(),g=GAP[pt.key];
+if(pt.mode==='add'&&g){return `<div class="wrap screen">${steps(2)}<div class="head"><div><h1>One more story for this path</h1><p>Your stories already show most of what ${P[pt.key].short} roles ask for. We only need evidence for what’s missing.</p></div></div>
+<div class="g2"><div>
+<div class="card" style="margin-bottom:22px"><h3>Already covered by your stories</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px">${g.covered.map(id=>`<span class="pill p-green">✓ ${esc(title(sk(id)))}</span>`).join('')}</div><h3>Still missing</h3><div style="margin-top:10px"><span class="pill p-amber">${g.need}</span></div></div>
+<div class="field"><span class="pill p-amber" style="margin-bottom:8px">New for this path</span><label for="gap">${g.q}</label><textarea id="gap" placeholder="About 150 words">${esc(pt.gap)}</textarea><div class="row" style="justify-content:space-between;margin-top:4px"><button class="linkbtn" data-act="sample">Demo: fill with a sample answer</button><div class="wc" id="wcg" style="margin:0">${wc(pt.gap)} / 150 words</div></div></div>
+<h3 style="margin:28px 0 4px">Your existing stories</h3><p class="small" style="font-size:15px;margin-bottom:14px">Kept as they are. Rewrite any of them for this direction; your previous draft stays one click away.</p>
+${[0,1,2].map(i=>S.rw[i]?storyBox(i):`<div class="card" style="margin-bottom:12px;padding:16px"><div class="row" style="justify-content:space-between"><b>Story ${i+1}</b><button class="linkbtn" data-act="rw" data-i="${i}">Rewrite for this path</button></div><p class="small" style="font-size:15px;margin-top:4px">${esc(S.stories[i].split(/\s+/).slice(0,22).join(' '))}…</p></div>`).join('')}
+</div>${sideS(pt,'Translate my new story')}</div></div>`}
+return `<div class="wrap screen">${steps(2)}<div class="head"><div><h1>Tell us what you’ve done</h1><p>One story everyone tells, and two tailored to where you want to go. Write the way you’d tell a friend. We’ll do the translating.</p></div></div>
+<div class="g2"><div>${[0,1,2].map(i=>storyBox(i)).join('')}</div>${sideS(pt,'Translate my experience')}</div></div>`};
+
+V.newpath=()=>`<div class="wrap screen"><a href="#matches" style="font-weight:700;text-decoration:none">← Back to matches</a><div class="g2" style="margin-top:16px"><div><h1>Explore another dream role</h1><p style="color:var(--mut);font-size:17px;margin:10px 0 24px;max-width:56ch">Your current matches and saved roles stay on their own path. Describe the next direction you’re curious about.</p>
+<div class="field"><label for="n-dream">Describe your dream role</label><textarea id="n-dream" style="min-height:120px">${esc(S.newDream)}</textarea><p class="read" id="readas2">${detect(S.newDream)?`We read this as: <b>${P[detect(S.newDream)].label}</b>`:'Add a title or industry so we can map your path.'}</p></div>
+<fieldset style="border:0;padding:0;margin:0 0 22px"><legend style="font-weight:600;font-size:15px;margin-bottom:6px">Your experience stories</legend><div class="choice">
+<label><input type="radio" name="keep" data-act="keep" value="1" ${S.keep?'checked':''}><span><b>Keep my current stories</b><br><span class="small" style="font-size:14px">Fastest. Best when the new role draws on the same experience.</span></span></label>
+<label><input type="radio" name="keep" data-act="keep" value="0" ${S.keep?'':'checked'}><span><b>Add or rewrite stories for this direction</b><br><span class="small" style="font-size:14px">We show what your stories already cover and ask only for what’s missing. Rewrite any old story if you like; drafts stay saved.</span></span></label></div></fieldset>
+<button class="btn" style="width:100%" data-act="findpath">Find my path</button></div>
+<div class="panel sticky"><h3>Your saved paths</h3><div style="display:grid;gap:12px;margin-top:14px">${S.paths.map(p=>`<div class="card" style="padding:14px"><b>${P[p.key].label}</b><p class="small" style="font-size:14px">${Object.keys(p.saved).length} saved role${Object.keys(p.saved).length===1?'':'s'}</p></div>`).join('')}</div></div></div></div>`;
+
+V.loading=(h='Reading your stories',p='Finding evidence for each skill, and checking we don’t overclaim.')=>`<div class="wrap loading"><div><div class="runner"><span></span><span></span><span></span></div><h2>${h}</h2><p class="small" style="font-size:16px;margin-top:8px">${p}</p></div></div>`;
+
+const suggCard=()=>{const g=U.sugg;if(!g||S.sugg==='no')return '';
+if(S.sugg==='done')return `<div class="card" style="border-color:var(--green)"><div class="row" style="justify-content:space-between"><h3>Added to story ${g.n}</h3><span class="pill p-green">Thanks</span></div><p class="small" style="font-size:15px;margin-top:6px">Your answer is now part of story ${g.n}, in your words. We’ll check whether it supports “${g.hint}” the next time you translate.</p></div>`;
+return `<div class="card" style="border-color:var(--blue)"><div class="row" style="justify-content:space-between"><h3>Could story ${g.n} show more?</h3><span class="pill p-blue">Suggestion</span></div><p style="margin-top:6px">Your story hints at <b>${g.hint.toLowerCase()}</b>, but doesn’t show it clearly enough for us to claim it yet. If you have an answer, add it in your own words.</p>
+<p style="margin-top:12px;font-weight:700">${g.q}</p>
+${S.sugg==='open'?`<textarea id="sugg-ans" style="min-height:100px;margin-top:10px" placeholder="A sentence or two, in your words">${esc(S.suggAns)}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="suggadd">Add to story ${g.n}</button><button class="linkbtn" data-act="suggno">Not now</button></div>`:
+`<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="suggopen">Answer this</button><button class="linkbtn" data-act="suggno">Not now</button></div>`}
+<p class="small" style="margin-top:10px">We only ask. We never write the answer for you.</p></div>`};
+V.translation=()=>{
+  const L=allSk(),shown=L.filter(s=>S.on[s.id]);
+  return `<div class="wrap screen"><div class="head"><div><h1>Here’s how your experience translates</h1><p>Every skill below is backed by your own words. Nothing goes to an employer until you approve it.</p></div></div>
+<div class="g2"><div class="list">
+<div class="card flag"><div class="row" style="justify-content:space-between"><h3>We’re not sure about one claim</h3><span class="pill p-amber">Your call</span></div><p style="margin-top:6px">Your story could support either version below. We’ve started with the one your words show most directly. If the broader one is accurate, choose it and tell us more in that story.</p>
+<div class="cmp">${U.flag.map((f,i)=>`<button class="card" data-act="claim" data-i="${i}" aria-pressed="${S.claim===i}" style="text-align:left;cursor:pointer;padding:12px;border:1.5px solid ${S.claim===i?'var(--blue)':'var(--line)'};background:${S.claim===i?'var(--blue-s)':'var(--bg)'}"><span class="small">${i?'What your words show directly':'A broader reading'}</span><br><b>${f}</b><br><span class="small" style="color:${S.claim===i?'var(--blue)':'var(--mut)'};font-weight:700">${S.claim===i?'Using this one':'Use this instead'}</span></button>`).join('')}</div></div>
+${suggCard()}${L.map(s=>`<div class="card skill ${S.on[s.id]?'':'off'}"><div class="top2"><div class="row" style="gap:10px">${S.editing===s.id?`<input type="text" id="ed-${s.id}" value="${esc(title(s))}" style="max-width:340px"><button class="linkbtn" data-act="save" data-id="${s.id}">Save</button>`:`<h3>${esc(title(s))}</h3><button class="linkbtn" data-act="edit" data-id="${s.id}">Edit wording</button>`}</div><span class="row" style="gap:6px">${s.n===4?'<span class="pill p-amber">New</span>':''}<span class="pill ${s.s==='Strong'?'p-green':'p-blue'}">${s.s} evidence</span></span></div>
+<div class="quote">“…${s.q}…”<span class="src">${s.n===4?'From your new story':'From story '+s.n}</span></div>
+<label class="sw" style="margin-top:10px"><input type="checkbox" data-act="tog" data-id="${s.id}" ${S.on[s.id]?'checked':''}> Show to employers</label></div>`).join('')}
+<div class="card"><h3>What we didn’t find</h3><p style="margin-top:6px;color:var(--mut)">${PK().missing}</p></div>
+</div>
+<div class="panel sticky"><span class="small">Preview: what a hiring manager sees</span><h3 style="margin-top:8px">${C.name}</h3><p class="small" style="font-size:15px">${esc(C.now)} · ${C.years} years · ${C.pay}</p>
+<div style="display:grid;gap:8px;margin:16px 0">${[...shown.map(s=>esc(title(s))),U.flag[S.claim]].map(t=>`<div class="row" style="gap:10px;flex-wrap:nowrap;align-items:start"><span class="ic y" style="width:20px;height:20px;font-size:12px;flex:none;margin-top:2px">✓</span><span>${t}</span></div>`).join('')||'<p class="small">Nothing approved yet.</p>'}</div>
+${path().why?`<div style="border-top:1px solid var(--line);padding-top:12px;margin-bottom:12px"><span class="small">Why this kind of work</span><p style="font-size:15px;margin-top:4px">“${esc(path().why)}”</p></div>`:''}<p class="small">Hiring managers see the evidence quotes too. Your current employer’s name stays off this profile; it appears only on the resume you attach when you apply.</p>
+<button class="btn" style="width:100%;margin-top:16px" data-act="approve" ${shown.length<3?'disabled':''}>Approve and see matches</button>${shown.length<3?'<p class="small" style="margin-top:8px">Keep at least 3 skills so we can match you.</p>':''}</div></div></div>`};
+
+const roleCard=r=>{const sv=!!path().saved[r.id],nw=path().fresh&&PK().extra===r.id;return `<div class="card role" data-go="role-${r.id}" tabindex="0" role="link" aria-label="${r.t} at ${r.co}"><div><h3>${r.t}</h3><div class="meta" style="margin-top:4px"><span><b style="color:var(--ink)">${r.co}</b> · ${r.about}</span></div></div><div class="rt">${nw?'<span class="pill p-amber">New</span>':''}<span class="pill ${r.fit==='Strong fit'?'p-green':'p-blue'}">${r.fit}</span><button class="bm" data-act="bm" data-id="${r.id}" aria-pressed="${sv}"><svg width="12" height="15" viewBox="0 0 12 15" aria-hidden="true"><path d="M1 1h10v13l-5-3.5L1 14z" fill="${sv?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${sv?'Saved':'Save'}</button></div>
+<div class="meta"><span>${r.pay}</span><span>${r.lo}</span><span>${r.size}</span>${S.int[r.id]?'<span class="pill p-grey">Interest sent</span>':''}</div>
+<p class="why">${r.why}</p>${r.closes?`<div class="closes"><b style="white-space:nowrap">Closes:</b><span>${r.closes}</span></div>`:''}</div>`};
+
+V.matches=()=>{const pk=PK(),pt=path(),ids=pt.fresh?[pk.extra,...pk.roles]:pk.roles,rs=ids.map(id=>R.find(r=>r.id===id)),n=Object.keys(pt.saved).length;
+return `<div class="wrap screen">${U.returning?`<p style="font-weight:700;margin-bottom:10px">Welcome back, ${C.first}. Here are your saved paths.</p>`:''}<div class="head"><div><h1>Your path to ${pk.label}</h1><p>Roles where what you’ve done already counts, plus bridge roles that close the gaps toward your target.</p></div><div class="row" style="gap:10px"><button class="btn ghost" data-act="refresh" aria-label="Refresh matches" ${S.refreshing?'disabled':''}><svg class="${S.refreshing?'spin':''}" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${S.refreshing?'Checking…':'Refresh'}</button><a class="btn ghost" href="#newpath">Explore another dream role</a></div></div>
+<p class="small" style="margin:-14px 0 18px" aria-live="polite">${S.toast?`<b style="color:var(--ink)">${S.toast}</b> · `:''}Last checked ${pt.updated||'today at 8:12 AM'}</p>
+${S.paths.length>1?`<div class="paths" role="tablist" aria-label="Your dream roles">${S.paths.map((p,i)=>`<button class="chip ${i===S.cur?'on':''}" role="tab" aria-selected="${i===S.cur}" data-act="pick" data-i="${i}">${P[p.key].short}<span class="n">${Object.keys(p.saved).length} saved</span></button>`).join('')}</div>`:''}
+<div class="panel"><div class="fig" style="min-height:240px"><svg data-path="small" aria-label="Your route: account manager, then a bridge role, then ${pk.short}"></svg></div></div>
+<div class="sec"><h2>Direct fit</h2><p>Open to any background. They need what your stories show.</p></div><div class="list">${rs.filter(r=>r.k==='direct').map(roleCard).join('')}</div>
+<div class="sec"><h2>Bridge roles</h2><p>Great roles in their own right, and each one builds a skill that moves you toward your target. Only you see this framing; the employer just sees a strong candidate.</p></div><div class="list">${rs.filter(r=>r.k==='bridge').map(roleCard).join('')}</div>
+<div class="panel" style="margin-top:32px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><h3>Curious about a different direction?</h3><p class="small" style="font-size:15px;margin-top:4px">${n?`Your ${n} saved role${n===1?'':'s'} stay on this path.`:'Save roles you like first. They stay on this path.'} Then describe another dream role.</p></div><a class="btn" href="#newpath">Explore another dream role</a></div>
+<p class="small" style="margin-top:24px">Sample data: fictional employers who opted in to career switchers.</p></div>`};
+
+const kwBlock=r=>{const kw=KW[r.id]||[],mine=U.kw.map(x=>x.toLowerCase()),hit=kw.filter(k=>mine.includes(k.toLowerCase())),ev=r.crit.filter(c=>c[1]).length,n=r.crit.length;
+const bar=(v,c)=>`<div class="track" style="background:var(--surf);height:10px;margin:10px 0 12px"><span style="left:0;width:${Math.max(v*100,2)}%;background:${c}"></span></div>`;
+return `<div class="card" style="margin-bottom:28px;padding:0;overflow:hidden;border:1.5px solid var(--amber)"><div style="padding:14px 20px;border-bottom:1px solid var(--line);background:var(--amber-s)"><span class="pill p-amber" style="margin-bottom:6px">PM note</span><h3>Keywords vs. evidence</h3><p class="small" style="font-size:14px">The same profile, read two ways. Shown for reviewers only; candidates don’t see this panel.</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))">
+<div style="padding:18px 20px;border-right:1px solid var(--line)"><span class="small" style="font-weight:700">What a keyword search sees</span><div style="font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:6px">${hit.length} of ${kw.length} <span style="font-size:16px;font-weight:600;color:var(--mut)">keywords</span></div>${bar(hit.length/kw.length,'var(--mut)')}
+<div style="display:flex;flex-wrap:wrap;gap:6px">${kw.map(k=>hit.includes(k)?`<span class="pill p-grey" style="color:var(--ink)">✓ ${k}</span>`:`<span class="pill p-grey" style="text-decoration:line-through">${k}</span>`).join('')}</div>
+<p class="small" style="font-size:14px;margin-top:10px">${hit.length?`Only ${hit.map(h=>`“${h}”`).join(' and ')} ${hit.length>1?'appear':'appears'} on your resume. You’d likely rank low.`:'None of these appear on your resume. You’d likely be filtered out.'}</p></div>
+<div style="padding:18px 20px;background:var(--green-s)"><span class="small" style="font-weight:700;color:var(--green)">What Pathline sees</span><div style="font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:6px">${ev} of ${n} <span style="font-size:16px;font-weight:600;color:var(--mut)">requirements</span></div>${bar(ev/n,'var(--green)')}
+<p style="font-size:15px">Backed by your own words, one requirement at a time. Same person, different industry vocabulary.</p></div></div></div>`};
+V.role=id=>{const r=R.find(x=>x.id===id);if(!r)return V.matches();const it=S.int[r.id];
+return `<div class="wrap screen"><a href="#matches" style="font-weight:700;text-decoration:none">← Back to matches</a>
+<div class="head" style="margin-top:16px"><div><div class="row" style="gap:10px"><span class="pill ${r.k==='bridge'?'p-amber':'p-blue'}">${r.k==='bridge'?'Bridge role':'Direct fit'}</span><span class="pill ${r.fit==='Strong fit'?'p-green':'p-blue'}">${r.fit}</span></div><h1 style="margin-top:12px">${r.t}</h1><p><b style="color:var(--ink)">${r.co}</b> · ${r.about}</p></div></div>
+<div class="g2"><div>${S.notes?kwBlock(r):''}<h2 style="font-size:24px;margin-bottom:6px">What the hiring manager asked for</h2><p class="small" style="font-size:15px;margin-bottom:10px">Matched against your stories, one requirement at a time.</p>
+${r.crit.map(c=>`<div class="crit"><span class="ic ${c[1]?'y':'n'}">${c[1]?'✓':'–'}</span><div><b>${c[0]}</b>${c[1]?`<div class="quote">“…${sk(c[2]).q}…”<span class="src">From your story ${sk(c[2]).n}</span></div>`:`<p class="small" style="font-size:15px;margin-top:4px">${c[2]}</p>`}</div></div>`).join('')}
+${r.closes?`<div class="card" style="margin-top:20px;background:var(--amber-s);border:0"><h3>Toward your target</h3><div class="facts" style="margin-bottom:0"><div><span>Closes the gap</span><span>${r.closes}</span></div><div><span>Uses what you have</span><span>${r.uses}</span></div></div></div>`:''}</div>
+<div class="panel sticky"><div class="facts"><div><span>Salary</span><span>${r.pay}</span></div><div><span>Your range</span><span>${C.pay}</span></div><div><span>Location</span><span>${r.lo}</span></div><div><span>Team</span><span>${r.size}</span></div><div><span>Hiring manager</span><span>${r.hm}</span></div></div>
+<div class="card" style="padding:14px;margin-bottom:16px"><b>You’ll always get a decision</b><p class="small" style="font-size:14px">${r.co} committed to reply to every interested candidate, yes or no. Never just silence.</p></div>
+${it?`<span class="pill p-green">Interest sent</span><div class="status"><i class="d"></i><span>Sent with your approved profile and resume</span><i class="c"></i><span>${r.hm.split(',')[0]} is reviewing</span><i></i><span>A decision is guaranteed, yes or no</span></div><a class="btn ghost" style="width:100%;margin-top:16px" href="#interests">See all interests</a>`:
+`<label for="note">Add a line for ${r.hm.split(' ')[0]} (optional)</label><textarea id="note" style="min-height:90px" maxlength="200" placeholder="Why this role, in a sentence"></textarea><div style="margin-top:14px"><span style="font-weight:600;font-size:15px">Resume <span class="small" style="font-weight:500">Required to send interest</span></span>
+${S.resume?`<div class="card" style="padding:12px;margin-top:6px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span style="display:flex;gap:10px;align-items:center;min-width:0"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true" style="flex:none"><path d="M2 1h9l5 5v15H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 1v5h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><b style="overflow-wrap:anywhere">${esc(S.resume)}</b></span><span class="row" style="gap:12px"><label class="linkbtn" for="resume" style="margin:0;cursor:pointer">Replace</label><button class="linkbtn" data-act="rmresume">Remove</button></span></div>
+`:
+`<label for="resume" class="card" style="display:flex;gap:10px;align-items:center;justify-content:center;padding:16px;margin-top:6px;border-style:dashed;cursor:pointer;font-weight:700;color:var(--blue)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 13V2M4 7l5-5 5 5M2 16h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Attach a resume (PDF or Word)</label>`}
+<input type="file" id="resume" accept=".pdf,.doc,.docx" style="position:absolute;width:1px;height:1px;opacity:0">
+<p class="small" style="margin-top:6px">Your stories lead. A resume adds dates and details for the hiring manager.${S.resume?'':' <button class="linkbtn" data-act="demores" style="font-size:13px;padding:0">Demo: attach a sample resume</button>'}</p></div>
+<button class="btn" style="width:100%;margin-top:14px" data-act="interest" data-id="${r.id}" ${S.resume?'':'disabled'}>I’m interested</button><p class="small" style="margin-top:8px">${S.resume?`${r.hm.split(' ')[0]} sees your translated profile, stories, and “why this kind of work” first, with your resume attached behind them.`:''}</p>`}</div></div></div>`};
+
+V.interests=()=>{const ids=Object.keys(S.int);
+if(!ids.length)return `<div class="wrap screen"><div class="empty"><h1>No interests yet</h1><p class="small" style="font-size:17px;margin:10px 0 22px">When you tell an employer you’re interested, you’ll track it here, with a decision date.</p><a class="btn" href="#matches">See your matches</a></div></div>`;
+return `<div class="wrap screen"><div class="head"><div><h1>Your interests</h1><p>Every employer here replies with a decision, yes or no. You’ll always know where you stand.</p></div></div><div class="list">${ids.map(id=>{const r=R.find(x=>x.id===id);const m=id===U.match.role&&S.matched;
+return `<div class="card"><div class="row" style="justify-content:space-between"><div><h3>${r.t}</h3><p class="small" style="font-size:15px">${r.co} · sent Nov 30</p></div><span class="pill ${m?'p-green':'p-amber'}">${m?'It’s mutual':'Reviewing'}</span></div>
+${m?`<a class="btn" style="margin-top:14px" href="#match">Open the match</a>`:`<div class="status"><i class="d"></i><span>Sent with your approved profile and resume</span><i class="c"></i><span>${r.hm.split(',')[0]} is reviewing</span><i></i><span>A decision is guaranteed, yes or no</span></div>${id===U.match.role?`<button class="btn ghost" style="margin-top:14px" data-act="skip">Demo: skip ahead 2 days</button>`:''}`}</div>`}).join('')}</div>
+${S.int[U.match.role]?'':`<p class="small" style="margin-top:20px">Demo tip: send interest to ${R.find(r=>r.id===U.match.role).co} to see a mutual match.</p>`}</div>`};
+
+V.match=()=>{if(!S.matched){location.hash='interests';return ''}
+const M=U.match,r=R.find(x=>x.id===M.role),hm=r.hm.split(',')[0],hf=hm.split(' ')[0],ini=C.name.split(' ').map(w=>w[0]).join('');
+const sc=v=>((v-M.lo)/(M.hi2-M.lo)*100).toFixed(1),ov=[Math.max(M.you[0],M.them[0]),Math.min(M.you[1],M.them[1])];
+const b=(l,a,z,c)=>`<div class="bar"><span>${l}</span><div class="track"><span style="left:${sc(a)}%;width:${sc(z)-sc(a)}%;background:${c}"></span></div></div>`;
+return `<section class="match"><div class="wrap"><div><span class="pill p-amber">It’s mutual</span><h1 style="margin-top:14px">${r.co} wants to meet you</h1><div class="msg">“${M.msg}”<span class="small" style="display:block;margin-top:10px">${r.hm}, ${r.co}</span></div></div>
+<div class="pair" aria-hidden="true"><div class="av m">${ini}</div><div class="ln"></div><div class="av h">${M.hi}</div></div></div></section>
+<div class="wrap screen"><div class="g2"><div><h2 style="margin-bottom:6px">Why you’re meeting</h2><p class="small" style="font-size:15px;margin-bottom:8px">What ${hf} saw before reaching out, including your “why”: <i>“${esc(S.paths[M.pi].why.split('. ').slice(-1)[0])}”</i></p>
+${r.crit.filter(c=>c[1]).map(c=>`<div class="crit"><span class="ic y">✓</span><div><b>${c[0]}</b><div class="quote">“…${sk(c[2]).q}…”</div></div></div>`).join('')}</div>
+<div class="panel sticky"><h3>Pay already lines up</h3><div class="bars">${b('You',M.you[0],M.you[1],'var(--blue)')}${b(r.co,M.them[0],M.them[1],'var(--amber)')}${b('Overlap',ov[0],ov[1],'var(--green)')}</div><p class="small" style="margin-top:8px">$${ov[0]}k–$${ov[1]}k overlap, on a $${M.lo}k–$${M.hi2}k scale.</p>
+<h3 style="margin-top:24px">Pick a time for the intro</h3><div class="slots">${['Tue Dec 8, 10:00 AM','Wed Dec 9, 1:30 PM','Thu Dec 10, 11:00 AM'].map(t=>`<button class="slot" data-act="slot" data-t="${t}" aria-pressed="${S.slot===t}">${t}</button>`).join('')}</div>
+${S.slot?`<div class="card" style="margin-top:16px;border-color:var(--green)"><b>Intro booked: ${S.slot}</b><p class="small" style="font-size:14px;margin-top:4px">${hf} gets your approved profile and stories. You get their notes on the role. Sample data: no real booking is made.</p></div>`:''}</div></div></div>`};
+
+function render(){
+  ro.splice(0).forEach(o=>o.disconnect());
+  const r=route();
+  app.innerHTML=r.startsWith('role-')?V.role(r.slice(5)):(V[r]||V.welcome)();
+  nav();
+  app.querySelectorAll('svg[data-path]').forEach(s=>drawPath(s,s.dataset.path==='big'));
+}
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');
+  if(!a){const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go;return}
+  const act=a.dataset.act,id=a.dataset.id;
+  if(act==='how'){document.getElementById('how').scrollIntoView({behavior:'smooth'})}
+  const wait=matchMedia('(prefers-reduced-motion:reduce)').matches?200:1500;
+  if(act==='tostories'){const pt=path();if(!pt.dream.trim()){S.storyErr='dream';render();return}if(wc(pt.why)<15){S.storyErr='why';render();return}S.storyErr=false;if(pt.mode==='keep'){app.innerHTML=V.loading('Matching your stories to this role','Reusing your approved skills. Nothing new goes to employers.');window.scrollTo(0,0);setTimeout(()=>{location.hash='matches'},wait)}else location.hash='stories'}
+  if(act==='whysample'){path().why=U.whySample;S.storyErr=false;render()}
+  if(act==='translate'){const pt=path(),add=pt.mode==='add'&&GAP[pt.key];if(wc(pt.why)<15){location.hash='story';S.storyErr='why';return}if(add?wc(pt.gap)<30:S.stories.some(t=>wc(t)<30)){S.storyErr=true;render();return}S.storyErr=false;if(add)pt.gapDone=true;app.innerHTML=V.loading();window.scrollTo(0,0);setTimeout(()=>{S.translated=true;location.hash='translation'},wait)}
+  if(act==='signin'){S.signin=true;if(route()==='start'){e.preventDefault();render()}}
+  if(act==='signup'){S.signin=false;if(route()==='start'){e.preventDefault();render()}}
+  if(act==='dosignin'){loadUser('nina');S.signin=false;location.hash='matches'}
+  if(act==='create'){loadUser('maya')}
+  if(act==='swapq'){const i=+a.dataset.i;S.qv[i]=S.qv[i]?0:1;render()}
+  if(act==='rw'){S.rw[+a.dataset.i]=true;render()}
+  if(act==='sample'){path().gap=GAP[path().key].sample;S.storyErr=false;render()}
+  if(act==='prev'){const i=+a.dataset.i;S.stories[i]=S.prev[i];render()}
+  if(act==='bm'){const sv=path().saved;sv[id]?delete sv[id]:sv[id]=1;render()}
+  if(act==='pick'){S.cur=+a.dataset.i;S.toast='';render()}
+  if(act==='refresh'){S.refreshing=true;S.toast='';render();setTimeout(()=>{const pt=path(),d=new Date();S.toast=pt.fresh?'You’re up to date. No new matches since your last check.':'1 new match since your last check';pt.fresh=true;pt.updated='just now, '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});S.refreshing=false;render()},matchMedia('(prefers-reduced-motion:reduce)').matches?200:900)}
+  if(act==='keep'){S.keep=a.value==='1'}
+  if(act==='findpath'){const t=S.newDream.trim();if(!t)return;S.paths.push({dream:t,why:'',key:detect(t)||(S.user==='nina'?'peng':'ops'),saved:{},gap:''});S.cur=S.paths.length-1;S.newDream='';
+    if(S.keep){S.paths[S.cur].mode='keep'}else{S.paths[S.cur].mode='add';S.prev=[...S.stories];S.rw={}}location.hash='story'}
+  if(act==='edit'){S.editing=id;render();const i=document.getElementById('ed-'+id);if(i)i.focus()}
+  if(act==='save'){const i=document.getElementById('ed-'+id);if(i&&i.value.trim())S.ed[id]=i.value.trim();S.editing=null;render()}
+  if(act==='tog'){S.on[id]=a.checked;render()}
+  if(act==='approve'){location.hash='matches';window.scrollTo(0,0)}
+  if(act==='interest'){const n=document.getElementById('note');if(!S.resume)return;S.int[id]={note:n?n.value:'',resume:true};render()}
+  if(act==='rmresume'){S.resume=null;render()}
+  if(act==='demores'){S.resume=C.name.replace(' ','_')+'_Resume.pdf';render()}
+  if(act==='skip'){S.matched=true;location.hash='match';window.scrollTo(0,0)}
+  if(act==='suggopen'){S.sugg='open';render();const t=document.getElementById('sugg-ans');if(t)t.focus()}
+  if(act==='suggno'){S.sugg='no';render()}
+  if(act==='suggadd'){const t=document.getElementById('sugg-ans'),v=t?t.value.trim():'';if(!v){t&&t.focus();return}const i=U.sugg.n-1;S.stories[i]=S.stories[i].trim()+' '+v;S.sugg='done';render()}
+  if(act==='claim'){S.claim=+a.dataset.i;render()}
+  if(act==='slot'){S.slot=a.dataset.t;render()}
+});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='f-dream'||id==='n-dream'){const t=e.target.value,k=detect(t),el=document.getElementById(id==='f-dream'?'readas':'readas2');
+    if(id==='f-dream'){path().dream=t;if(k)path().key=k}else S.newDream=t;
+    el.innerHTML=k?`We read this as: <b>${P[k].label}</b>`:'Add a title or industry so we can map your path.';return}
+  if(id==='f-why'){path().why=e.target.value;document.getElementById('wcy').textContent=wc(e.target.value)+' / 75 words';document.getElementById('whynote').style.display=stepRx.test(e.target.value)?'':'none';return}
+  if(id==='sugg-ans'){S.suggAns=e.target.value;return}
+  if(id==='gap'){path().gap=e.target.value;document.getElementById('wcg').textContent=wc(path().gap)+' / 150 words';return}
+  const i=e.target.dataset.st;if(i===undefined)return;
+  S.stories[i]=e.target.value;const w=wc(e.target.value),el=document.getElementById('wc'+i);
+  el.textContent=w+' / 150 words';el.classList.toggle('over',w>160);
+});
+document.addEventListener('change',e=>{if(e.target.id==='resume'&&e.target.files[0]){S.resume=e.target.files[0].name;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-go]'))location.hash=e.target.dataset.go});
+document.getElementById('notesBtn').addEventListener('click',e=>{S.notes=!S.notes;e.currentTarget.setAttribute('aria-pressed',S.notes);const y=scrollY;render();scrollTo(0,y)});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+const logo=()=>{const pl=document.querySelector('.pl'),ne=document.querySelector('.ne'),fs=parseFloat(getComputedStyle(pl).fontSize),u=el=>el.getBoundingClientRect().width/fs*100,a=(-u(pl)+8).toFixed(1),z=(40+u(ne)-6).toFixed(1);
+document.getElementById('logoPath').setAttribute('d',`M${a} 124H${z}M0 124L21 103V60`);document.getElementById('logoA').setAttribute('cx',a);document.getElementById('logoB').setAttribute('cx',z)};
+logo();if(document.fonts)document.fonts.ready.then(logo);
+render();
+}
+</script>
+</body>
+</html>
